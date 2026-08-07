@@ -9,8 +9,9 @@ Charcoal surfaces · cream text · slate structure · orange focus.
 <img src="assets/preview.png" alt="Signalflare desktop" width="100%">
 
 </div>
+<img src="assets/theme.png" alt="Signalflare desktop" width="100%">
 
-> The included screenshot is the current desktop. For the GitHub front page, replace `assets/preview.png` later with one clean 16:9 screenshot showing the bar plus 2–4 themed apps (for example Dolphin, VSCodium, Obsidian and Alacritty). One screenshot is enough.
+</div>
 
 ## Palette
 
