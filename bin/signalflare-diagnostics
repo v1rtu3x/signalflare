@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -u
+output_dir="$HOME/Documents"
+mkdir -p "$output_dir"
+report="$output_dir/Signalflare-Diagnostics-$(date +%Y%m%d-%H%M%S).txt"
+section() {
+    printf '\n\n===== %s =====\n' "$1" >> "$report"
+}
+run() {
+    printf '\n$ %s\n' "$*" >> "$report"
+    timeout 20 bash -lc "$*" >> "$report" 2>&1 || true
+}
+cat > "$report" <<EOF_REPORT
+SIGNALFLARE I3 DIAGNOSTICS
+Generated: $(date --iso-8601=seconds)
+User: $USER
+Host: $(hostname)
+
+Review this file before sharing it. It can contain local hostnames, network
+interface names, mounted volume labels, and recent system error messages.
+EOF_REPORT
+section "Operating system and kernel"
+run 'cat /etc/os-release'
+run 'uname -a'
+run 'uptime'
+section "CPU and memory"
+run 'lscpu'
+run 'free -h'
+section "Graphics and displays"
+run 'lspci -nnk | grep -A3 -Ei "VGA|3D|Display"'
+run 'xrandr --current'
+section "Storage"
+run 'lsblk -o NAME,FSTYPE,SIZE,TYPE,MOUNTPOINTS,LABEL,MODEL'
+run 'df -hT'
+section "Network"
+run 'nmcli general status'
+run 'nmcli device status'
+run 'ip -brief address'
+run 'ip route'
+run 'resolvectl status 2>/dev/null || cat /etc/resolv.conf'
+section "Failed services"
+run 'systemctl --failed --no-pager'
+run 'systemctl --user --failed --no-pager 2>/dev/null || true'
+section "Recent critical journal messages"
+run 'journalctl -b -p 3 --no-pager -n 250'
+section "Package state"
+run 'apt-get check'
+run 'dpkg --audit'
+run 'apt-mark showhold'
+section "Rice component versions"
+run 'i3 --version'
+run 'polybar --version'
+run 'rofi -version'
+run 'picom --version'
+run 'alacritty --version'
+run 'python3 --version'
+printf '\nReport: %s\n' "$report"
+command -v notify-send >/dev/null 2>&1 && notify-send "Diagnostics complete" "$report" >/dev/null 2>&1 || true
+if command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "$report" >/dev/null 2>&1 &
+fi

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+menu=$(cat <<'EOF_MENU'
+Files — Yazi/Ranger
+Documents — full-text search
+Music — MPD/ncmpcpp
+Visualizer — Cava
+System — btop
+Code — VSCodium
+Web — Brave
+Chat — Discord/Vesktop
+Chat — Signal
+Graphics — GIMP/PhotoGIMP
+Disk usage — ncdu
+Terminal workspace — Zellij
+Notes — Obsidian
+Research library — Zotero
+PDF research — Sioyek
+Network manager — nmtui
+HTTPS proxy — mitmproxy
+Packet capture — Wireshark
+EOF_MENU
+)
+if command -v rofi >/dev/null 2>&1; then
+    choice=$(printf '%s\n' "$menu" | rofi -dmenu -i -p 'Daily tools')
+else
+    choice=$(printf '%s\n' "$menu" | fzf --height=60% --layout=reverse --border=rounded)
+fi
+case "$choice" in
+    'Files'* ) exec alacritty --title Files -e "$HOME/.local/bin/signalflare-files" ;;
+    'Documents'* ) exec alacritty --title Documents -e "$HOME/.local/bin/signalflare-docs" ;;
+    'Music'* ) exec alacritty --title Music -e "$HOME/.local/bin/signalflare-music" ;;
+    'Visualizer'* ) exec alacritty --title Visualizer -e cava ;;
+    'System'* ) exec alacritty --title System -e btop ;;
+    'Code'* ) exec codium ;;
+    'Web'* ) exec "$HOME/.local/bin/signalflare-brave" ;;
+    'Chat — Discord'* ) exec "$HOME/.local/bin/signalflare-discord" ;;
+    'Chat — Signal'* ) exec signal-desktop ;;
+    'Graphics'* ) exec "$HOME/.local/bin/signalflare-gimp" ;;
+    'Disk usage'* ) exec alacritty --title Disk -e ncdu "$HOME" ;;
+    'Terminal workspace'* ) exec alacritty --title Zellij -e zellij ;;
+    'Notes'* ) exec "$HOME/.local/bin/signalflare-open-obsidian" ;;
+    'Research library'* ) exec "$HOME/.local/bin/signalflare-open-zotero" ;;
+    'PDF research'* ) exec "$HOME/.local/bin/signalflare-open-sioyek" ;;
+    'Network manager'* ) exec alacritty --title Network -e nmtui ;;
+    'HTTPS proxy'* ) exec alacritty --title mitmproxy -e mitmproxy ;;
+    'Packet capture'* ) exec wireshark ;;
+    *) exit 0 ;;
+esac

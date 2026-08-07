@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jesseduffield/lazygit/master/schema/config.json
+gui:
+  border: rounded
+  showIcons: true
+  nerdFontsVersion: "3"
+  showFileTree: true
+  scrollOffMargin: 2
+  theme:
+    activeBorderColor:
+      - '#f3701e'
+      - bold
+    inactiveBorderColor:
+      - '#4b607f'
+    searchingActiveBorderColor:
+      - '#e8d8c9'
+      - bold
+    optionsTextColor:
+      - '#8ca0bf'
+    selectedLineBgColor:
+      - '#252d38'
+    inactiveViewSelectedLineBgColor:
+      - '#1d232c'
+    cherryPickedCommitFgColor:
+      - '#e8d8c9'
+    cherryPickedCommitBgColor:
+      - '#4b607f'
+    markedBaseCommitFgColor:
+      - '#111418'
+    markedBaseCommitBgColor:
+      - '#f3701e'
+    unstagedChangesColor:
+      - '#f3701e'
+    defaultFgColor:
+      - '#e8d8c9'
+git:
+  paging:
+    colorArg: always
+    pager: delta --dark --paging=never

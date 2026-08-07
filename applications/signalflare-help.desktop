@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Signalflare i3 Help
+Comment=Open the Signalflare i3 keybinding reference
+Exec=__HOME__/.local/bin/signalflare-help
+Icon=signalflare-docs
+Terminal=false
+Categories=Documentation;Utility;
+StartupNotify=false

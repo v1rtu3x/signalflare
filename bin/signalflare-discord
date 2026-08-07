@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+if command -v vesktop >/dev/null 2>&1; then exec vesktop "$@"; fi
+if command -v discord >/dev/null 2>&1; then exec discord "$@"; fi
+printf 'Vesktop/Discord is not installed. Run ./setup.sh --install-all.\n' >&2
+exit 127

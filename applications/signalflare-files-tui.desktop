@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Yazi Files
+Exec=alacritty --title Files -e __HOME__/.local/bin/signalflare-files
+Icon=signalflare-files
+Terminal=false
+Categories=System;FileTools;
+StartupNotify=true

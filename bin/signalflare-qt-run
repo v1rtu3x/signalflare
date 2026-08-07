@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+(($#)) || { echo 'Usage: signalflare-qt-run COMMAND [ARGS...]' >&2; exit 2; }
+cmd="$1"; shift
+bin="$(command -v "$cmd" 2>/dev/null || true)"
+platform=''
+if [[ -n "$bin" ]] && command -v ldd >/dev/null 2>&1; then
+  libs="$(ldd "$bin" 2>/dev/null || true)"
+  if grep -q 'libQt6Core' <<<"$libs" && command -v qt6ct >/dev/null 2>&1; then
+    platform='qt6ct'
+  elif grep -q 'libQt5Core' <<<"$libs" && command -v qt5ct >/dev/null 2>&1; then
+    platform='qt5ct'
+  fi
+fi
+[[ -n "$platform" ]] && export QT_QPA_PLATFORMTHEME="$platform"
+if [[ -f "$HOME/.config/Kvantum/Signalflare/Signalflare.kvconfig" ]]; then
+  export QT_STYLE_OVERRIDE=kvantum
+fi
+export QT_QUICK_CONTROLS_STYLE=Material
+export QT_QUICK_CONTROLS_MATERIAL_THEME=Dark
+export QT_QUICK_CONTROLS_MATERIAL_ACCENT='#f3701e'
+export QT_QUICK_CONTROLS_MATERIAL_FOREGROUND='#e8d8c9'
+export QT_QUICK_CONTROLS_MATERIAL_BACKGROUND='#111418'
+exec "$cmd" "$@"

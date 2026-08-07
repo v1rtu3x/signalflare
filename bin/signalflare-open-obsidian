@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -u
+if command -v obsidian >/dev/null 2>&1; then
+    exec obsidian "$@"
+elif command -v flatpak >/dev/null 2>&1 && flatpak info --user md.obsidian.Obsidian >/dev/null 2>&1; then
+    exec flatpak run md.obsidian.Obsidian "$@"
+else
+    printf 'Obsidian is not installed. Re-run the pack with --with-flatpaks.\n' >&2
+    exit 1
+fi

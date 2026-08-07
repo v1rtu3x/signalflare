@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -u
+theme="$HOME/.config/rofi/signalflare.rasi"
+term() {
+    local title="$1" command="$2"
+    if command -v alacritty >/dev/null 2>&1; then
+        alacritty --title "$title" --hold -e bash -lc "$command" &
+    else
+        x-terminal-emulator -e bash -lc "$command; exec bash" &
+    fi
+}
+choice=$(printf '%s\n' \
+    "System overview" \
+    "Live system monitor" \
+    "Failed services" \
+    "Boot journal errors" \
+    "Network diagnostics" \
+    "Package health" \
+    "Parrot upgrade" \
+    "Create diagnostics report" \
+    "Reload i3 rice" | rofi -dmenu -i -p "Troubleshoot" -theme "$theme")
+case "$choice" in
+    "System overview")
+        term "System Overview" 'if command -v fastfetch >/dev/null; then fastfetch; else uname -a; echo; cat /etc/os-release; echo; lscpu | head -n 25; echo; free -h; echo; df -hT; fi'
+        ;;
+    "Live system monitor")
+        term "System Monitor" 'if command -v btop >/dev/null; then btop; else top; fi'
+        ;;
+    "Failed services")
+        term "Failed Services" 'systemctl --failed --no-pager; echo; systemctl --user --failed --no-pager 2>/dev/null || true'
+        ;;
+    "Boot journal errors")
+        term "Journal Errors" 'journalctl -b -p 3 --no-pager -n 250'
+        ;;
+    "Network diagnostics")
+        term "Network Diagnostics" 'nmcli general status; echo; nmcli device status; echo; ip -brief address; echo; ip route; echo; (resolvectl status 2>/dev/null || cat /etc/resolv.conf); echo; getent ahosts parrotsec.org | head'
+        ;;
+    "Package health")
+        term "Package Health" 'sudo apt-get check; echo; dpkg --audit; echo; apt-mark showhold'
+        ;;
+    "Parrot upgrade")
+        term "Parrot Upgrade" 'if command -v parrot-upgrade >/dev/null; then sudo parrot-upgrade; else sudo apt-get update && sudo apt-get full-upgrade; fi'
+        ;;
+    "Create diagnostics report") "$HOME/.local/bin/signalflare-diagnostics" ;;
+    "Reload i3 rice") "$HOME/.local/bin/signalflare-reload" ;;
+    *) exit 0 ;;
+esac

@@ -1,0 +1,24 @@
+"ui.background" = { bg = "#111418" }
+"ui.text" = "#e8d8c9"
+"ui.text.focus" = { fg = "#e8d8c9", bg = "#4b607f", modifiers = ["bold"] }
+"ui.cursor" = { fg = "#111418", bg = "#f3701e" }
+"ui.cursor.match" = { fg = "#111418", bg = "#e8d8c9" }
+"ui.selection" = { bg = "#4b607f" }
+"ui.linenr" = "#9aa4b2"
+"ui.linenr.selected" = { fg = "#f3701e", modifiers = ["bold"] }
+"ui.statusline" = { fg = "#e8d8c9", bg = "#252d38" }
+"ui.statusline.normal" = { fg = "#111418", bg = "#f3701e", modifiers = ["bold"] }
+"ui.statusline.insert" = { fg = "#111418", bg = "#e8d8c9", modifiers = ["bold"] }
+"ui.statusline.select" = { fg = "#e8d8c9", bg = "#4b607f", modifiers = ["bold"] }
+"ui.popup" = { fg = "#e8d8c9", bg = "#252d38" }
+"ui.window" = "#4b607f"
+"ui.help" = { fg = "#e8d8c9", bg = "#252d38" }
+"comment" = { fg = "#9aa4b2", modifiers = ["italic"] }
+"keyword" = "#f3701e"
+"string" = "#7f9f7f"
+"constant" = "#e8d8c9"
+"function" = "#4b607f"
+"type" = "#f3701e"
+"variable" = "#e8d8c9"
+"diagnostic.error" = { underline = { color = "#d75f5f", style = "curl" } }
+"diagnostic.warning" = { underline = { color = "#f3701e", style = "curl" } }

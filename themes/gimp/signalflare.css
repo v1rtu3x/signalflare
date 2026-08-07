@@ -1,0 +1,18 @@
+/* Signalflare overlay for GIMP 3 / PhotoGIMP.
+ * Kept small so PhotoGIMP owns the Photoshop-like layout and shortcuts.
+ */
+@define-color theme_bg_color #111418;
+@define-color theme_fg_color #e8d8c9;
+@define-color theme_base_color #171b22;
+@define-color theme_text_color #e8d8c9;
+@define-color theme_selected_bg_color #4b607f;
+@define-color theme_selected_fg_color #e8d8c9;
+@define-color insensitive_bg_color #1d232c;
+@define-color insensitive_fg_color #9aa4b2;
+@define-color borders #4b607f;
+@define-color warning_color #f3701e;
+
+*:selected { background-color: #4b607f; color: #e8d8c9; }
+button:checked, button:hover { border-color: #f3701e; }
+entry:focus, spinbutton:focus { border-color: #f3701e; }
+progressbar progress { background-color: #f3701e; }

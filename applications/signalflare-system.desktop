@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=btop System Monitor
+Exec=alacritty --title System -e btop
+Icon=signalflare-system
+Terminal=false
+Categories=System;Monitor;
+StartupNotify=true

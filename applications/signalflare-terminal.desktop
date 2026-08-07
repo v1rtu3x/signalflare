@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Alacritty — Signalflare
+Exec=alacritty
+Icon=signalflare-terminal
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupNotify=true

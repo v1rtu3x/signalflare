@@ -1,0 +1,33 @@
+[Icon Theme]
+Name=Signalflare
+Comment=Signalflare icons for the Parrot i3 desktop
+Inherits=Papirus-Dark,breeze-dark,Breeze-Dark,hicolor
+Directories=scalable/apps,scalable/actions,scalable/places,scalable/status
+
+[scalable/apps]
+Size=64
+Type=Scalable
+MinSize=16
+MaxSize=512
+Context=Applications
+
+[scalable/actions]
+Size=64
+Type=Scalable
+MinSize=16
+MaxSize=512
+Context=Actions
+
+[scalable/places]
+Size=64
+Type=Scalable
+MinSize=16
+MaxSize=512
+Context=Places
+
+[scalable/status]
+Size=64
+Type=Scalable
+MinSize=16
+MaxSize=512
+Context=Status

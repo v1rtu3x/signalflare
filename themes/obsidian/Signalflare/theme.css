@@ -1,0 +1,71 @@
+/* Parrot i3 rice — copy this file into VAULT/.obsidian/snippets/ and enable it. */
+body, .theme-dark, .theme-light {
+  --background-primary: #111418;
+  --background-primary-alt: #1d232c;
+  --background-secondary: #1d232c;
+  --background-secondary-alt: #252d38;
+  --background-modifier-border: #4b607f;
+  --background-modifier-hover: rgba(75, 96, 127, 0.42);
+  --background-modifier-active-hover: rgba(243, 112, 30, 0.26);
+  --background-modifier-form-field: #252d38;
+  --text-normal: #e8d8c9;
+  --text-muted: #9aa4b2;
+  --text-faint: #6f7885;
+  --text-accent: #f3701e;
+  --text-accent-hover: #ff8b3f;
+  --interactive-accent: #f3701e;
+  --interactive-accent-hover: #ff8b3f;
+  --interactive-normal: #252d38;
+  --interactive-hover: #4b607f;
+  --tag-color: #e8d8c9;
+  --tag-background: #4b607f;
+  --tag-background-hover: #f3701e;
+  --link-color: #f3701e;
+  --link-color-hover: #e8d8c9;
+  --h1-color: #f3701e;
+  --h2-color: #e8d8c9;
+  --h3-color: #9fb0c7;
+  --h4-color: #f3701e;
+  --code-normal: #e8d8c9;
+  --code-background: #1d232c;
+  --blockquote-border-color: #f3701e;
+  --checkbox-color: #f3701e;
+  --nav-item-color-active: #111418;
+  --nav-item-background-active: #f3701e;
+  --titlebar-background: #111418;
+  --titlebar-background-focused: #111418;
+  --tab-container-background: #111418;
+  --tab-outline-color: #4b607f;
+  --divider-color: #4b607f;
+  --scrollbar-thumb-bg: #4b607f;
+  --scrollbar-active-thumb-bg: #f3701e;
+}
+
+body {
+  --font-interface: "JetBrains Mono", "Noto Sans", sans-serif;
+  --font-text: "Noto Sans", sans-serif;
+  --font-monospace: "JetBrains Mono", monospace;
+}
+
+.workspace-tab-header.is-active,
+.nav-file-title.is-active,
+.nav-folder-title.is-active {
+  box-shadow: inset 3px 0 0 #f3701e;
+}
+
+.markdown-rendered pre,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  border-left: 2px solid #4b607f;
+}
+
+.callout {
+  --callout-color: 75, 96, 127;
+  border-left-color: #f3701e;
+}
+
+/* Compact research/coding additions */
+.workspace-ribbon, .mod-sidedock .workspace-tabs { background-color: #1d232c; }
+.cm-s-obsidian .cm-inline-code, code { color: #e8d8c9; background: #252d38; }
+.markdown-rendered table { border: 1px solid #4b607f; }
+.markdown-rendered th { background: #252d38; color: #f3701e; }
+.markdown-rendered td, .markdown-rendered th { border-color: #4b607f; }

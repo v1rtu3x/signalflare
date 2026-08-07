@@ -1,0 +1,13 @@
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    display-drun: "Apps";
+    display-run: "Run";
+    display-window: "Windows";
+    drun-display-format: "{name}";
+    font: "JetBrains Mono 11";
+    terminal: "alacritty";
+    matching: "fuzzy";
+    sort: true;
+}
+@theme "~/.config/rofi/signalflare.rasi"

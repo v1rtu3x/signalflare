@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -u
+action=${1:-up}
+command -v brightnessctl >/dev/null 2>&1 || exit 0
+case "$action" in
+    up) brightnessctl set +5% >/dev/null ;;
+    down) brightnessctl set 5%- >/dev/null ;;
+    *) brightnessctl set "$action" >/dev/null ;;
+esac
+value=$(brightnessctl -m 2>/dev/null | awk -F, 'NR==1 {print $4}')
+command -v notify-send >/dev/null 2>&1 && notify-send -h string:x-dunst-stack-tag:brightness "Brightness" "${value:-unknown}" >/dev/null 2>&1 || true

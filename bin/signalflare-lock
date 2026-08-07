@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -u
+pkill -u "$USER" -x rofi >/dev/null 2>&1 || true
+if command -v i3lock >/dev/null 2>&1; then
+    exec i3lock -n -c 111418
+fi
+command -v loginctl >/dev/null 2>&1 && loginctl lock-session

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -u
+theme="$HOME/.config/rofi/signalflare.rasi"
+choice=$(printf '%s\n' "Lock" "Logout i3" "Suspend" "Reboot" "Shutdown" "Cancel" | rofi -dmenu -i -p "Power" -theme "$theme")
+confirm() {
+    local prompt="$1" answer
+    answer=$(printf '%s\n' "No" "Yes" | rofi -dmenu -p "$prompt" -theme "$theme")
+    [[ "$answer" == "Yes" ]]
+}
+case "$choice" in
+    Lock) "$HOME/.local/bin/signalflare-lock" ;;
+    "Logout i3") confirm "End i3 session?" && i3-msg exit ;;
+    Suspend) confirm "Suspend now?" && systemctl suspend ;;
+    Reboot) confirm "Reboot now?" && systemctl reboot ;;
+    Shutdown) confirm "Power off now?" && systemctl poweroff ;;
+    *) exit 0 ;;
+esac

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+if command -v zellij >/dev/null 2>&1; then
+    exec zellij --session research --layout compact
+fi
+if command -v tmux >/dev/null 2>&1; then
+    if ! tmux has-session -t research 2>/dev/null; then
+        tmux new-session -d -s research -n notes
+        tmux split-window -h -t research:notes
+        tmux split-window -v -t research:notes.1
+        tmux send-keys -t research:notes.0 "${EDITOR:-nvim}" C-m
+        tmux send-keys -t research:notes.1 'btop' C-m
+    fi
+    exec tmux attach -t research
+fi
+printf 'Install zellij or tmux first.\n' >&2
+exit 1

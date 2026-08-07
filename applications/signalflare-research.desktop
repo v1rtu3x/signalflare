@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Research Workspace
+Exec=alacritty --title Research -e __HOME__/.local/bin/signalflare-research-session
+Icon=signalflare-research
+Terminal=false
+Categories=Development;Utility;
+StartupNotify=true

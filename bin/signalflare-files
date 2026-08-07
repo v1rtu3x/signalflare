@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+start=${1:-$PWD}
+if command -v yazi >/dev/null 2>&1; then
+    tmp=$(mktemp -t yazi-cwd.XXXXXX)
+    trap 'rm -f "$tmp"' EXIT
+    yazi "$start" --cwd-file="$tmp"
+    if [[ -s "$tmp" ]]; then
+        printf '\nSelected directory: %s\n' "$(cat "$tmp")"
+    fi
+elif command -v ranger >/dev/null 2>&1; then
+    exec ranger "$start"
+elif command -v nnn >/dev/null 2>&1; then
+    exec nnn -deH "$start"
+else
+    exec find "$start" -maxdepth 2 -printf '%y %p\n' | less
+fi

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+cat <<'EOF'
+Signal Signalflare target
+--------------------------
+Theme: System or Dark
+Sent message: #f3701e
+Alternate:    #4b607f
+Foreground:   #e8d8c9
+Background:   #111418
+
+Signal does not provide a supported arbitrary desktop CSS hook, so this rice does
+not patch Signal's ASAR. Use Signal Settings -> Appearance / Chat color controls.
+EOF
+command -v signal-desktop >/dev/null 2>&1 && signal-desktop >/dev/null 2>&1 & disown || true

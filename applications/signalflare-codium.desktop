@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=VSCodium — Signalflare
+Exec=codium
+Icon=signalflare-codium
+Terminal=false
+Categories=Development;IDE;
+StartupNotify=true

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>name</key><string>Signalflare</string>
+  <key>settings</key>
+  <array>
+    <dict><key>settings</key><dict>
+      <key>background</key><string>#111418</string>
+      <key>foreground</key><string>#e8d8c9</string>
+      <key>caret</key><string>#f3701e</string>
+      <key>invisibles</key><string>#4b607f</string>
+      <key>lineHighlight</key><string>#1d232c</string>
+      <key>selection</key><string>#4b607f66</string>
+    </dict></dict>
+    <dict><key>name</key><string>Comments</string><key>scope</key><string>comment, punctuation.definition.comment</string><key>settings</key><dict><key>foreground</key><string>#9aa4b2</string><key>fontStyle</key><string>italic</string></dict></dict>
+    <dict><key>name</key><string>Strings</string><key>scope</key><string>string, constant.other.symbol</string><key>settings</key><dict><key>foreground</key><string>#7f9f7f</string></dict></dict>
+    <dict><key>name</key><string>Numbers and constants</string><key>scope</key><string>constant.numeric, constant.language, constant.character, constant.other</string><key>settings</key><dict><key>foreground</key><string>#8ca0bf</string></dict></dict>
+    <dict><key>name</key><string>Keywords</string><key>scope</key><string>keyword, storage.type, storage.modifier</string><key>settings</key><dict><key>foreground</key><string>#f3701e</string><key>fontStyle</key><string>bold</string></dict></dict>
+    <dict><key>name</key><string>Types</string><key>scope</key><string>entity.name.type, entity.name.class, support.type, support.class</string><key>settings</key><dict><key>foreground</key><string>#8ca0bf</string></dict></dict>
+    <dict><key>name</key><string>Functions</string><key>scope</key><string>entity.name.function, support.function, meta.function-call</string><key>settings</key><dict><key>foreground</key><string>#e8d8c9</string></dict></dict>
+    <dict><key>name</key><string>Variables</string><key>scope</key><string>variable, entity.name.variable</string><key>settings</key><dict><key>foreground</key><string>#e8d8c9</string></dict></dict>
+    <dict><key>name</key><string>Parameters</string><key>scope</key><string>variable.parameter</string><key>settings</key><dict><key>foreground</key><string>#d7b79e</string></dict></dict>
+    <dict><key>name</key><string>Tags</string><key>scope</key><string>entity.name.tag, punctuation.definition.tag</string><key>settings</key><dict><key>foreground</key><string>#f3701e</string></dict></dict>
+    <dict><key>name</key><string>Attributes</string><key>scope</key><string>entity.other.attribute-name</string><key>settings</key><dict><key>foreground</key><string>#8ca0bf</string></dict></dict>
+    <dict><key>name</key><string>Invalid</string><key>scope</key><string>invalid, invalid.illegal</string><key>settings</key><dict><key>foreground</key><string>#d75f5f</string><key>fontStyle</key><string>bold</string></dict></dict>
+    <dict><key>name</key><string>Diff added</string><key>scope</key><string>markup.inserted, meta.diff.header.to-file</string><key>settings</key><dict><key>foreground</key><string>#7f9f7f</string></dict></dict>
+    <dict><key>name</key><string>Diff removed</string><key>scope</key><string>markup.deleted, meta.diff.header.from-file</string><key>settings</key><dict><key>foreground</key><string>#d75f5f</string></dict></dict>
+    <dict><key>name</key><string>Diff changed</string><key>scope</key><string>markup.changed</string><key>settings</key><dict><key>foreground</key><string>#f3701e</string></dict></dict>
+  </array>
+</dict>
+</plist>

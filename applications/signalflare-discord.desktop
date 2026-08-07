@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Discord — Signalflare
+Comment=Discord through Vesktop with the Signalflare Vencord theme
+Exec=signalflare-discord %U
+Icon=signalflare-discord
+Terminal=false
+Categories=Network;InstantMessaging;
+StartupNotify=true

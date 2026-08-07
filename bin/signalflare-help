@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -u
+file="$HOME/.config/i3/KEYBINDINGS.md"
+if command -v alacritty >/dev/null 2>&1; then
+    exec alacritty --title "Signalflare i3 Help" --hold -e bash -lc 'cat "$HOME/.config/i3/KEYBINDINGS.md"'
+fi
+exec x-terminal-emulator -e bash -lc 'cat "$HOME/.config/i3/KEYBINDINGS.md"; exec bash'

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Signal — Signalflare
+Exec=signal-desktop %U
+Icon=signalflare-signal
+Terminal=false
+Categories=Network;InstantMessaging;
+StartupNotify=true

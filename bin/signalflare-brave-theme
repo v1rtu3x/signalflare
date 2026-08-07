@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+theme="$HOME/.local/share/signalflare/brave-theme"
+[[ -f "$theme/manifest.json" ]] || { printf 'Theme not installed: %s\nRun the repository install.sh --apps first.\n' "$theme" >&2; exit 1; }
+printf 'Signalflare Brave theme directory:\n  %s\n\n' "$theme"
+printf '1. Brave opens its extensions page.\n2. Enable Developer mode.\n3. Click Load unpacked.\n4. Select the directory above.\n\n'
+if command -v brave-browser >/dev/null 2>&1; then brave-browser 'brave://extensions/' >/dev/null 2>&1 &
+elif command -v brave-browser-stable >/dev/null 2>&1; then brave-browser-stable 'brave://extensions/' >/dev/null 2>&1 &
+elif command -v brave-origin >/dev/null 2>&1; then brave-origin 'brave://extensions/' >/dev/null 2>&1 &
+else printf 'Brave is not installed yet.\n' >&2; fi

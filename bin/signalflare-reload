@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -u
+command -v xrdb >/dev/null 2>&1 && xrdb -merge "$HOME/.Xresources" >/dev/null 2>&1 || true
+pkill -u "$USER" -x xsettingsd >/dev/null 2>&1 || true
+command -v xsettingsd >/dev/null 2>&1 && xsettingsd -c "$HOME/.config/xsettingsd/xsettingsd.conf" >/dev/null 2>&1 &
+pkill -u "$USER" -x polybar >/dev/null 2>&1 || true
+"$HOME/.config/polybar/launch.sh" >/dev/null 2>&1 &
+pkill -u "$USER" -x picom >/dev/null 2>&1 || true
+"$HOME/.config/picom/start.sh" >/dev/null 2>&1 &
+pkill -u "$USER" -x dunst >/dev/null 2>&1 || true
+command -v dunst >/dev/null 2>&1 && dunst -config "$HOME/.config/dunst/dunstrc" >/dev/null 2>&1 &
+command -v i3-msg >/dev/null 2>&1 && i3-msg reload >/dev/null 2>&1 || true
+command -v notify-send >/dev/null 2>&1 && notify-send "Signalflare" "Configuration reloaded" >/dev/null 2>&1 || true

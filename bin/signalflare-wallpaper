@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -u
+default_png="$HOME/.local/share/backgrounds/signalflare.png"
+default_svg="$HOME/.local/share/backgrounds/signalflare.svg"
+mode=${1:-default}
+set_wallpaper() {
+    local file="$1"
+    [[ -f "$file" ]] || return 1
+    if command -v feh >/dev/null 2>&1; then
+        feh --no-fehbg --bg-fill "$file"
+    elif command -v xwallpaper >/dev/null 2>&1; then
+        xwallpaper --zoom "$file"
+    fi
+}
+case "$mode" in
+    default)
+        [[ -f "$default_png" ]] && set_wallpaper "$default_png" || set_wallpaper "$default_svg"
+        ;;
+    choose)
+        selection=$(find "$HOME/Pictures/Wallpapers" "$HOME/.local/share/backgrounds" -maxdepth 2 -type f \
+            \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \) 2>/dev/null \
+            | sort | rofi -dmenu -i -p "Wallpaper" -theme "$HOME/.config/rofi/signalflare.rasi")
+        [[ -n "$selection" ]] && set_wallpaper "$selection"
+        ;;
+    *) set_wallpaper "$mode" ;;
+esac

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -u
+theme="$HOME/.config/rofi/signalflare.rasi"
+wifi_state=$(nmcli radio wifi 2>/dev/null || printf unknown)
+network_state=$(nmcli networking connectivity 2>/dev/null || printf unknown)
+choice=$(printf '%s\n' "Connection editor" "Text network manager" "Wi-Fi toggle (currently $wifi_state)" "Reconnect networking" "Network status" "DNS and route check" | rofi -dmenu -i -p "Network: $network_state" -theme "$theme")
+case "$choice" in
+    "Connection editor")
+        if command -v nm-connection-editor >/dev/null 2>&1; then nm-connection-editor & else alacritty -e nmtui & fi
+        ;;
+    "Text network manager") alacritty --title NMTUI -e nmtui & ;;
+    "Wi-Fi toggle"* )
+        [[ "$wifi_state" == "enabled" ]] && nmcli radio wifi off || nmcli radio wifi on
+        ;;
+    "Reconnect networking")
+        answer=$(printf '%s\n' "No" "Yes" | rofi -dmenu -p "Cycle NetworkManager networking?" -theme "$theme")
+        if [[ "$answer" == "Yes" ]]; then
+            nmcli networking off
+            sleep 2
+            nmcli networking on
+        fi
+        ;;
+    "Network status")
+        alacritty --title "Network Status" --hold -e bash -lc 'nmcli general status; echo; nmcli device status; echo; ip -brief address; echo; ip route' &
+        ;;
+    "DNS and route check")
+        alacritty --title "Network Check" --hold -e bash -lc 'echo "Routes"; ip route; echo; echo "Resolver"; (resolvectl status 2>/dev/null || cat /etc/resolv.conf); echo; echo "DNS lookup"; getent ahosts parrotsec.org | head' &
+        ;;
+    *) exit 0 ;;
+esac

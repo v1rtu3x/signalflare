@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+theme="$HOME/.local/share/signalflare/brave-theme"
+args=(--force-dark-mode)
+[[ -f "$theme/manifest.json" ]] && args+=("--load-extension=$theme")
+for cmd in brave-browser brave-browser-stable brave-origin; do
+  if command -v "$cmd" >/dev/null 2>&1; then exec "$cmd" "${args[@]}" "$@"; fi
+done
+printf 'Brave Browser is not installed. Run ./setup.sh --install-all first.\n' >&2
+exit 127

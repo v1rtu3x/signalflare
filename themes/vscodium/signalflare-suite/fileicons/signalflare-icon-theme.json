@@ -1,0 +1,123 @@
+{
+  "iconDefinitions": {
+    "_file": {
+      "iconPath": "./images/file.svg"
+    },
+    "_folder": {
+      "iconPath": "./images/folder.svg"
+    },
+    "_folder_open": {
+      "iconPath": "./images/folder-open.svg"
+    },
+    "_code": {
+      "iconPath": "./images/code.svg"
+    },
+    "_markdown": {
+      "iconPath": "./images/markdown.svg"
+    },
+    "_json": {
+      "iconPath": "./images/json.svg"
+    },
+    "_shell": {
+      "iconPath": "./images/shell.svg"
+    },
+    "_python": {
+      "iconPath": "./images/python.svg"
+    },
+    "_rust": {
+      "iconPath": "./images/rust.svg"
+    },
+    "_web": {
+      "iconPath": "./images/web.svg"
+    },
+    "_config": {
+      "iconPath": "./images/config.svg"
+    },
+    "_image": {
+      "iconPath": "./images/image.svg"
+    },
+    "_archive": {
+      "iconPath": "./images/archive.svg"
+    }
+  },
+  "file": "_file",
+  "folder": "_folder",
+  "folderExpanded": "_folder_open",
+  "folderNames": {
+    ".git": "_config",
+    ".github": "_config",
+    ".config": "_config",
+    "src": "_code",
+    "tests": "_code",
+    "docs": "_markdown"
+  },
+  "fileExtensions": {
+    "md": "_markdown",
+    "mdx": "_markdown",
+    "markdown": "_markdown",
+    "json": "_json",
+    "jsonc": "_json",
+    "lock": "_json",
+    "sh": "_shell",
+    "bash": "_shell",
+    "zsh": "_shell",
+    "fish": "_shell",
+    "py": "_python",
+    "pyi": "_python",
+    "rs": "_rust",
+    "js": "_web",
+    "jsx": "_web",
+    "ts": "_web",
+    "tsx": "_web",
+    "html": "_web",
+    "css": "_web",
+    "scss": "_web",
+    "vue": "_web",
+    "svelte": "_web",
+    "toml": "_config",
+    "yaml": "_config",
+    "yml": "_config",
+    "ini": "_config",
+    "conf": "_config",
+    "kdl": "_config",
+    "png": "_image",
+    "jpg": "_image",
+    "jpeg": "_image",
+    "gif": "_image",
+    "svg": "_image",
+    "webp": "_image",
+    "zip": "_archive",
+    "gz": "_archive",
+    "xz": "_archive",
+    "7z": "_archive",
+    "tar": "_archive",
+    "c": "_code",
+    "h": "_code",
+    "cpp": "_code",
+    "hpp": "_code",
+    "java": "_code",
+    "go": "_code",
+    "lua": "_code",
+    "rb": "_code"
+  },
+  "fileNames": {
+    "Dockerfile": "_config",
+    "Makefile": "_config",
+    "CMakeLists.txt": "_config",
+    ".gitignore": "_config",
+    ".editorconfig": "_config",
+    "README.md": "_markdown"
+  },
+  "languageIds": {
+    "python": "_python",
+    "rust": "_rust",
+    "shellscript": "_shell",
+    "json": "_json",
+    "markdown": "_markdown",
+    "javascript": "_web",
+    "typescript": "_web",
+    "html": "_web",
+    "css": "_web"
+  },
+  "hidesExplorerArrows": false
+}

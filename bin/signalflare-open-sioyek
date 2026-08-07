@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -u
+if command -v sioyek >/dev/null 2>&1; then
+    exec sioyek "$@"
+elif command -v flatpak >/dev/null 2>&1 && flatpak info --user com.github.ahrm.sioyek >/dev/null 2>&1; then
+    exec flatpak run com.github.ahrm.sioyek "$@"
+else
+    printf 'Sioyek is not installed. Re-run the pack with --with-flatpaks.\n' >&2
+    exit 1
+fi

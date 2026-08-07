@@ -1,0 +1,37 @@
+/* Signalflare GTK 4/libadwaita overlay */
+@define-color accent_color #f3701e;
+@define-color accent_bg_color #f3701e;
+@define-color accent_fg_color #111418;
+@define-color window_bg_color #111418;
+@define-color window_fg_color #e8d8c9;
+@define-color view_bg_color #171b22;
+@define-color view_fg_color #e8d8c9;
+@define-color headerbar_bg_color #171b22;
+@define-color headerbar_fg_color #e8d8c9;
+@define-color headerbar_backdrop_color #111418;
+@define-color card_bg_color #1d232c;
+@define-color card_fg_color #e8d8c9;
+@define-color popover_bg_color #1d232c;
+@define-color popover_fg_color #e8d8c9;
+@define-color dialog_bg_color #111418;
+@define-color dialog_fg_color #e8d8c9;
+@define-color sidebar_bg_color #171b22;
+@define-color sidebar_fg_color #e8d8c9;
+@define-color secondary_sidebar_bg_color #1d232c;
+@define-color secondary_sidebar_fg_color #e8d8c9;
+@define-color destructive_color #d75f5f;
+@define-color destructive_bg_color #d75f5f;
+@define-color success_color #7f9f7f;
+@define-color warning_color #f3701e;
+
+window, dialog { background-color: #111418; color: #e8d8c9; }
+headerbar, .titlebar, toolbar { background-color: #171b22; color: #e8d8c9; box-shadow: none; }
+button { background: #1d232c; color: #e8d8c9; border: 1px solid #4b607f; border-radius: 5px; box-shadow: none; }
+button:hover { background: #252d38; border-color: #f3701e; }
+button:active, button:checked, button.suggested-action { background: #f3701e; color: #111418; }
+entry, textview, listview, columnview, gridview { background: #171b22; color: #e8d8c9; }
+selection, *:selected { background-color: #4b607f; color: #e8d8c9; }
+.navigation-sidebar row:selected, .sidebar row:selected { background-color: #4b607f; color: #e8d8c9; }
+scrollbar slider { min-width: 8px; min-height: 8px; border-radius: 5px; background-color: #4b607f; }
+scrollbar slider:hover { background-color: #f3701e; }
+progressbar progress, scale highlight { background-color: #f3701e; }

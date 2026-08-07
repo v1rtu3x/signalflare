@@ -1,0 +1,83 @@
+{
+  "manifest_version": 3,
+  "name": "Signalflare",
+  "version": "1.0.0",
+  "description": "Minimal charcoal, cream, slate and orange theme for Brave/Chromium.",
+  "theme": {
+    "colors": {
+      "frame": [
+        17,
+        20,
+        24
+      ],
+      "frame_inactive": [
+        23,
+        27,
+        34
+      ],
+      "toolbar": [
+        29,
+        35,
+        44
+      ],
+      "toolbar_text": [
+        232,
+        216,
+        201
+      ],
+      "bookmark_text": [
+        232,
+        216,
+        201
+      ],
+      "tab_text": [
+        232,
+        216,
+        201
+      ],
+      "tab_background_text": [
+        154,
+        164,
+        178
+      ],
+      "ntp_background": [
+        17,
+        20,
+        24
+      ],
+      "ntp_text": [
+        232,
+        216,
+        201
+      ],
+      "ntp_link": [
+        243,
+        112,
+        30
+      ],
+      "button_background": [
+        75,
+        96,
+        127
+      ],
+      "omnibox_background": [
+        23,
+        27,
+        34
+      ],
+      "omnibox_text": [
+        232,
+        216,
+        201
+      ]
+    },
+    "tints": {
+      "buttons": [
+        0.065,
+        0.7,
+        0.57
+      ]
+    }
+  },
+  "author": "v1rtu3x"
+}

@@ -1,0 +1,93 @@
+* {
+    bg: #111418ee;
+    bg-alt: #1d232cee;
+    panel: #252d38ff;
+    fg: #e8d8c9ff;
+    muted: #9aa4b2ff;
+    slate: #4b607fff;
+    orange: #f3701eff;
+    urgent: #d75f5fff;
+    background-color: transparent;
+    text-color: @fg;
+}
+
+window {
+    width: 42%;
+    location: center;
+    anchor: center;
+    border: 2px;
+    border-color: @slate;
+    border-radius: 10px;
+    background-color: @bg;
+}
+
+mainbox {
+    padding: 14px;
+    spacing: 10px;
+    background-color: transparent;
+}
+
+inputbar {
+    padding: 10px 12px;
+    spacing: 10px;
+    border-radius: 7px;
+    background-color: @bg-alt;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @orange;
+}
+
+entry {
+    placeholder: "Search";
+    placeholder-color: @muted;
+}
+
+listview {
+    lines: 9;
+    columns: 1;
+    fixed-height: false;
+    spacing: 5px;
+    scrollbar: false;
+}
+
+element {
+    padding: 9px 11px;
+    spacing: 10px;
+    border-radius: 6px;
+    background-color: transparent;
+}
+
+element normal.normal {
+    text-color: @fg;
+}
+
+element alternate.normal {
+    background-color: #171b22cc;
+}
+
+element selected.normal {
+    background-color: @slate;
+    text-color: @fg;
+}
+
+element selected.active {
+    background-color: @orange;
+    text-color: @bg;
+}
+
+element selected.urgent {
+    background-color: @urgent;
+    text-color: @bg;
+}
+
+element-icon {
+    size: 24px;
+}
+
+message {
+    padding: 10px;
+    border-radius: 6px;
+    background-color: @bg-alt;
+}

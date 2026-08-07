@@ -1,0 +1,8 @@
+# Open-VSX-friendly suggestions. The installer attempts each and skips failures.
+EditorConfig.EditorConfig
+redhat.vscode-yaml
+tamasfe.even-better-toml
+rust-lang.rust-analyzer
+vadimcn.vscode-lldb
+mkhl.direnv
+streetsidesoftware.code-spell-checker

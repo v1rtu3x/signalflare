@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+config="$HOME/.config/mpd/mpd.conf"
+mkdir -p "$HOME/.cache/mpd" "$HOME/Music"
+if ! command -v mpc >/dev/null 2>&1 || ! command -v ncmpcpp >/dev/null 2>&1; then
+    printf 'mpd, mpc, and ncmpcpp are required.\n' >&2
+    exit 1
+fi
+if ! mpc --port 6601 -q status >/dev/null 2>&1; then
+    command -v mpd >/dev/null 2>&1 || { printf 'mpd is not installed.\n' >&2; exit 1; }
+    rm -f "$HOME/.cache/mpd/pid"
+    mpd "$config"
+    for _ in {1..30}; do
+        mpc --port 6601 -q status >/dev/null 2>&1 && break
+        sleep 0.1
+    done
+fi
+mpc --port 6601 -q update >/dev/null 2>&1 || true
+if command -v mpDris2 >/dev/null 2>&1 && ! pgrep -u "$USER" -f '[/]mpDris2' >/dev/null 2>&1; then
+    mpDris2 >/dev/null 2>&1 &
+fi
+exec ncmpcpp

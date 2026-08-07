@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -u
+theme="$HOME/.config/rofi/signalflare.rasi"
+choice=$(printf '%s\n' "Home" "Downloads" "Documents" "Projects" "Pictures" "Filesystem root" "USB and removable media" "Trash" "Disk usage" | rofi -dmenu -i -p "Filesystem" -theme "$theme")
+open_path() {
+    if command -v thunar >/dev/null 2>&1; then
+        thunar "$1" >/dev/null 2>&1 &
+    elif command -v gio >/dev/null 2>&1; then
+        gio open "$1" >/dev/null 2>&1 &
+    else
+        xdg-open "$1" >/dev/null 2>&1 &
+    fi
+}
+case "$choice" in
+    Home) open_path "$HOME" ;;
+    Downloads) mkdir -p "$HOME/Downloads"; open_path "$HOME/Downloads" ;;
+    Documents) mkdir -p "$HOME/Documents"; open_path "$HOME/Documents" ;;
+    Projects) mkdir -p "$HOME/Projects"; open_path "$HOME/Projects" ;;
+    Pictures) mkdir -p "$HOME/Pictures"; open_path "$HOME/Pictures" ;;
+    "Filesystem root") open_path "/" ;;
+    "USB and removable media")
+        [[ -d "/media/$USER" ]] && open_path "/media/$USER" || open_path "/media"
+        ;;
+    Trash)
+        command -v gio >/dev/null 2>&1 && gio open trash:/// >/dev/null 2>&1 &
+        ;;
+    "Disk usage")
+        if command -v ncdu >/dev/null 2>&1; then
+            alacritty --title "Disk Usage" --hold -e ncdu "$HOME" &
+        else
+            alacritty --title "Disk Usage" --hold -e bash -lc 'du -xh --max-depth=1 "$HOME" 2>/dev/null | sort -h' &
+        fi
+        ;;
+    *) exit 0 ;;
+esac

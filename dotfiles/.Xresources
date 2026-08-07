@@ -1,0 +1,25 @@
+Xft.dpi: 96
+Xft.antialias: true
+Xft.hinting: true
+Xft.hintstyle: hintslight
+Xft.rgba: rgb
+
+*.foreground: #e8d8c9
+*.background: #111418
+*.cursorColor: #f3701e
+*.color0: #111418
+*.color1: #d75f5f
+*.color2: #7f9f7f
+*.color3: #d7af87
+*.color4: #4b607f
+*.color5: #8f7898
+*.color6: #6f9f9f
+*.color7: #e8d8c9
+*.color8: #59616d
+*.color9: #ef6f6f
+*.color10: #9fbd9f
+*.color11: #e8c89f
+*.color12: #6f84a4
+*.color13: #aa8fb4
+*.color14: #8fbebe
+*.color15: #fff5eb

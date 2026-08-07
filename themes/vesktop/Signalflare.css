@@ -1,0 +1,50 @@
+/**
+ * Signalflare for Vesktop/Vencord
+ * Palette: charcoal #111418, cream #e8d8c9, slate #4b607f, orange #f3701e.
+ * Variable-first CSS to reduce breakage when Discord changes internal class names.
+ */
+:root,
+.theme-dark {
+  --background-primary: #111418 !important;
+  --background-secondary: #171b22 !important;
+  --background-secondary-alt: #1d232c !important;
+  --background-tertiary: #0d1014 !important;
+  --background-accent: #4b607f !important;
+  --background-floating: #171b22 !important;
+  --background-modifier-hover: rgba(75, 96, 127, .35) !important;
+  --background-modifier-active: rgba(243, 112, 30, .24) !important;
+  --background-modifier-selected: rgba(75, 96, 127, .55) !important;
+  --background-modifier-accent: rgba(232, 216, 201, .10) !important;
+  --channeltextarea-background: #1d232c !important;
+  --input-background: #1d232c !important;
+  --modal-background: #171b22 !important;
+  --modal-footer-background: #111418 !important;
+  --text-normal: #e8d8c9 !important;
+  --text-muted: #9aa4b2 !important;
+  --text-link: #f3701e !important;
+  --header-primary: #e8d8c9 !important;
+  --header-secondary: #9aa4b2 !important;
+  --interactive-normal: #c7b9ac !important;
+  --interactive-hover: #e8d8c9 !important;
+  --interactive-active: #f3701e !important;
+  --interactive-muted: #667080 !important;
+  --brand-500: #f3701e !important;
+  --brand-560: #d85d12 !important;
+  --brand-experiment: #f3701e !important;
+  --status-positive: #7f9f7f !important;
+  --status-warning: #f3701e !important;
+  --status-danger: #d75f5f !important;
+  --scrollbar-thin-thumb: #4b607f !important;
+  --scrollbar-thin-track: transparent !important;
+  --scrollbar-auto-thumb: #4b607f !important;
+  --scrollbar-auto-track: #111418 !important;
+}
+
+/* Small stable affordances; variables above do most of the work. */
+::selection { background: #f3701e !important; color: #111418 !important; }
+a { color: #f3701e; }
+code, pre { font-family: "JetBrains Mono", monospace !important; }
+
+/* Orange unread/accent markers without forcing layout changes. */
+[class*="unread" i] { --channels-default: #e8d8c9; }
+[class*="mention" i] { color: #f3701e; }

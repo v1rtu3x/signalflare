@@ -1,0 +1,36 @@
+/* Signalflare GTK 3 overlay */
+@define-color theme_bg_color #111418;
+@define-color theme_fg_color #e8d8c9;
+@define-color theme_base_color #171b22;
+@define-color theme_text_color #e8d8c9;
+@define-color theme_selected_bg_color #4b607f;
+@define-color theme_selected_fg_color #e8d8c9;
+@define-color insensitive_bg_color #1d232c;
+@define-color insensitive_fg_color #6f7782;
+@define-color borders #4b607f;
+@define-color warning_color #f3701e;
+@define-color error_color #d75f5f;
+@define-color success_color #7f9f7f;
+
+* { caret-color: #f3701e; -gtk-icon-shadow: none; }
+.background, window, dialog { background-color: #111418; color: #e8d8c9; }
+headerbar, .titlebar, toolbar, menubar { background-image: none; background-color: #171b22; color: #e8d8c9; border-color: #252d38; box-shadow: none; }
+headerbar button, toolbar button { background-image: none; background-color: transparent; color: #e8d8c9; border-color: transparent; }
+button { background-image: none; background-color: #1d232c; color: #e8d8c9; border: 1px solid #4b607f; border-radius: 5px; box-shadow: none; }
+button:hover { background-color: #252d38; border-color: #f3701e; }
+button:active, button:checked, button.suggested-action { background-color: #f3701e; color: #111418; border-color: #f3701e; }
+button.destructive-action { background-color: #d75f5f; color: #111418; }
+entry, textview, treeview, list, iconview, viewport { background-color: #171b22; color: #e8d8c9; border-color: #252d38; }
+entry:focus { border-color: #f3701e; box-shadow: inset 0 0 0 1px #f3701e; }
+selection, *:selected { background-color: #4b607f; color: #e8d8c9; }
+menu, menuitem, popover, .popover { background-color: #1d232c; color: #e8d8c9; border-color: #4b607f; }
+menuitem:hover, row:hover { background-color: #4b607f; color: #e8d8c9; }
+notebook > header, notebook > stack { background-color: #111418; border-color: #252d38; }
+notebook tab:checked { box-shadow: inset 0 -2px #f3701e; color: #f3701e; }
+scrollbar { background-color: #111418; }
+scrollbar slider { min-width: 8px; min-height: 8px; border-radius: 5px; background-color: #4b607f; }
+scrollbar slider:hover { background-color: #f3701e; }
+progressbar progress, scale highlight { background-color: #f3701e; }
+progressbar trough, scale trough { background-color: #252d38; }
+tooltip { background-color: #1d232c; color: #e8d8c9; border: 1px solid #4b607f; }
+separator { background-color: #252d38; }

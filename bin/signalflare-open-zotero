@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -u
+if command -v zotero >/dev/null 2>&1; then
+    exec zotero "$@"
+elif command -v flatpak >/dev/null 2>&1 && flatpak info --user org.zotero.Zotero >/dev/null 2>&1; then
+    exec flatpak run org.zotero.Zotero "$@"
+else
+    printf 'Zotero is not installed. Re-run the pack with --with-flatpaks.\n' >&2
+    exit 1
+fi

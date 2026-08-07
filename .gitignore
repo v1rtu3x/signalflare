@@ -1,0 +1,56 @@
+# Never commit machine state, secrets, caches, histories, or private research data.
+.DS_Store
+*.swp
+*.swo
+*.tmp
+*.log
+*.bak
+*~
+.vscode/
+
+# Local build/output
+build/
+dist/
+*.vsix
+SHA256SUMS
+
+# Do not snapshot these from $HOME
+**/Cache/
+**/CachedData/
+**/GPUCache/
+**/History/
+**/workspaceStorage/
+**/globalStorage/
+**/storage.json
+**/Cookies*
+**/Login Data*
+**/Local State
+**/Network/
+**/Service Worker/
+
+# Security/research artifacts never belong in this public dotfiles repo
+captures/
+loot/
+reports/private/
+*.pcap
+*.pcapng
+*.har
+*.burp
+*.sqlite
+*.key
+*.pem
+*.p12
+*.ovpn
+.env
+.env.*
+
+# Never vendor live browser/chat/application account state
+**/BraveSoftware/
+**/brave/Default/
+**/Signal/
+**/signal-desktop/
+**/vesktop/sessionData/
+**/vesktop/Cache/
+**/discord/
+**/GIMP/*/plug-ins-private/
+**/photogimp-backups/

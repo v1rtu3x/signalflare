@@ -1,0 +1,16 @@
+# >>> SIGNALFLARE >>>
+# Signalflare session environment
+export PATH="$HOME/.local/bin:$PATH"
+export GTK_THEME=Signalflare
+export XCURSOR_THEME=Adwaita
+export XCURSOR_SIZE=24
+export QT_STYLE_OVERRIDE=kvantum
+export QT_QUICK_CONTROLS_STYLE=Material
+export QT_QUICK_CONTROLS_MATERIAL_THEME=Dark
+export QT_QUICK_CONTROLS_MATERIAL_ACCENT=#f3701e
+export QT_QUICK_CONTROLS_MATERIAL_FOREGROUND=#e8d8c9
+export QT_QUICK_CONTROLS_MATERIAL_BACKGROUND=#111418
+export SAL_USE_VCLPLUGIN=gtk3
+export TERMINAL=alacritty
+export _JAVA_OPTIONS="-Dawt.useSystemAAFontSettings=on -Dswing.aatext=true"
+# <<< SIGNALFLARE <<<

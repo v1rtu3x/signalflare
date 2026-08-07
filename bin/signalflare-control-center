@@ -1,0 +1,680 @@
+#!/usr/bin/env python3
+import atexit
+import os
+import pathlib
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+try:
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gdk, GLib, Gtk
+except Exception as exc:
+    print(f"GTK 3 Python bindings are required: {exc}", file=sys.stderr)
+    sys.exit(1)
+
+try:
+    import psutil
+except Exception as exc:
+    print(f"python3-psutil is required: {exc}", file=sys.stderr)
+    sys.exit(1)
+
+HOME = pathlib.Path.home()
+RUNTIME = pathlib.Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
+PIDFILE = RUNTIME / f"signalflare-control-center-{os.getuid()}.pid"
+DEVNULL = subprocess.DEVNULL
+
+
+def toggle_existing():
+    if PIDFILE.exists():
+        try:
+            pid = int(PIDFILE.read_text(encoding="utf-8").strip())
+            os.kill(pid, 0)
+            os.kill(pid, signal.SIGTERM)
+            return True
+        except Exception:
+            try:
+                PIDFILE.unlink()
+            except OSError:
+                pass
+    PIDFILE.parent.mkdir(parents=True, exist_ok=True)
+    PIDFILE.write_text(str(os.getpid()), encoding="utf-8")
+    return False
+
+
+def cleanup_pid():
+    try:
+        if PIDFILE.exists() and PIDFILE.read_text(encoding="utf-8").strip() == str(os.getpid()):
+            PIDFILE.unlink()
+    except OSError:
+        pass
+
+
+if toggle_existing():
+    sys.exit(0)
+atexit.register(cleanup_pid)
+
+
+def command_output(command, timeout=2.5):
+    try:
+        result = subprocess.run(
+            command,
+            stdout=subprocess.PIPE,
+            stderr=DEVNULL,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+        return result.stdout.strip()
+    except Exception:
+        return ""
+
+
+def spawn(command, shell=False):
+    try:
+        if shell:
+            command = ["bash", "-lc", command]
+        subprocess.Popen(command, stdout=DEVNULL, stderr=DEVNULL, start_new_session=True)
+        return True
+    except Exception:
+        return False
+
+
+def notify(title, body):
+    if shutil.which("notify-send"):
+        spawn(["notify-send", title, body])
+
+
+def terminal(title, command):
+    if shutil.which("alacritty"):
+        return spawn(["alacritty", "--title", title, "--hold", "-e", "bash", "-lc", command])
+    if shutil.which("konsole"):
+        return spawn(["konsole", "--hold", "-p", f"tabtitle={title}", "-e", "bash", "-lc", command])
+    if shutil.which("x-terminal-emulator"):
+        return spawn(["x-terminal-emulator", "-e", "bash", "-lc", command + "; exec bash"])
+    return False
+
+
+def open_target(target):
+    if shutil.which("thunar"):
+        return spawn(["thunar", str(target)])
+    if shutil.which("gio"):
+        return spawn(["gio", "open", str(target)])
+    return spawn(["xdg-open", str(target)])
+
+
+def read_os_name():
+    try:
+        data = {}
+        for line in pathlib.Path("/etc/os-release").read_text(encoding="utf-8").splitlines():
+            if "=" in line:
+                key, value = line.split("=", 1)
+                data[key] = value.strip().strip('"')
+        return data.get("PRETTY_NAME", data.get("NAME", "Parrot OS"))
+    except Exception:
+        return "Parrot OS"
+
+
+CSS = b"""
+* {
+    font-family: JetBrains Mono, Noto Sans, sans-serif;
+    color: #e8d8c9;
+}
+window.panel {
+    background-color: rgba(17, 20, 24, 0.985);
+    border: 2px solid #4b607f;
+    border-radius: 12px;
+}
+.header {
+    background-color: #171b22;
+    border-bottom: 1px solid #252d38;
+    padding: 12px;
+}
+.title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #e8d8c9;
+}
+.subtitle, .muted {
+    color: #9aa4b2;
+}
+.section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #f3701e;
+    margin-top: 8px;
+    margin-bottom: 4px;
+}
+.stat-card, .media-card, .section-card {
+    background-color: #1d232c;
+    border: 1px solid #252d38;
+    border-radius: 8px;
+    padding: 9px;
+}
+.stat-name {
+    color: #9aa4b2;
+    font-size: 9px;
+}
+.stat-value {
+    color: #e8d8c9;
+    font-size: 12px;
+    font-weight: 700;
+}
+button {
+    background-image: none;
+    background-color: #252d38;
+    color: #e8d8c9;
+    border: 1px solid #4b607f;
+    border-radius: 7px;
+    padding: 8px 7px;
+    box-shadow: none;
+}
+button:hover {
+    background-color: #4b607f;
+}
+button:active, button.accent {
+    background-color: #f3701e;
+    color: #111418;
+    border-color: #f3701e;
+}
+button.danger {
+    border-color: #d75f5f;
+}
+button.danger:hover {
+    background-color: #d75f5f;
+    color: #111418;
+}
+scale trough {
+    min-height: 7px;
+    border-radius: 6px;
+    background-color: #252d38;
+}
+scale highlight {
+    border-radius: 6px;
+    background-color: #f3701e;
+}
+scale slider {
+    min-width: 15px;
+    min-height: 15px;
+    border-radius: 50%;
+    background-color: #e8d8c9;
+    border: 1px solid #f3701e;
+}
+progressbar trough {
+    min-height: 6px;
+    border-radius: 5px;
+    background-color: #252d38;
+}
+progressbar progress {
+    border-radius: 5px;
+    background-color: #f3701e;
+}
+scrollbar slider {
+    min-width: 7px;
+    border-radius: 6px;
+    background-color: #4b607f;
+}
+separator {
+    background-color: #252d38;
+}
+"""
+
+
+def add_class(widget, name):
+    widget.get_style_context().add_class(name)
+    return widget
+
+
+def make_label(text="", style=None, xalign=0.0, wrap=False):
+    label = Gtk.Label(label=text, xalign=xalign)
+    label.set_line_wrap(wrap)
+    label.set_ellipsize(3)
+    if style:
+        add_class(label, style)
+    return label
+
+
+def make_button(text, callback, style=None):
+    button = Gtk.Button(label=text)
+    button.set_hexpand(True)
+    if style:
+        add_class(button, style)
+    button.connect("clicked", lambda *_: callback())
+    return button
+
+
+class ControlCenter(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Signalflare Control Center")
+        self.set_wmclass("signalflare-control-center", "SignalflareControlCenter")
+        self.set_decorated(False)
+        self.set_keep_above(True)
+        self.set_skip_taskbar_hint(True)
+        self.set_skip_pager_hint(True)
+        self.set_type_hint(Gdk.WindowTypeHint.UTILITY)
+        self.set_resizable(False)
+        self.connect("destroy", Gtk.main_quit)
+        self.connect("key-press-event", self.on_key)
+        add_class(self, "panel")
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        self.updating_controls = False
+        self.volume_timer = None
+        self.brightness_timer = None
+        self.last_net = psutil.net_io_counters()
+        self.last_net_time = time.monotonic()
+
+        self.position_window()
+        self.build_ui()
+        self.refresh()
+        GLib.timeout_add(2000, self.refresh)
+
+    def position_window(self):
+        display = Gdk.Display.get_default()
+        geometry = None
+        try:
+            monitor = display.get_primary_monitor()
+            geometry = monitor.get_geometry() if monitor else None
+        except Exception:
+            geometry = None
+        if geometry is None:
+            screen = Gdk.Screen.get_default()
+            width, height, x, y = screen.get_width(), screen.get_height(), 0, 0
+        else:
+            width, height, x, y = geometry.width, geometry.height, geometry.x, geometry.y
+        right_margin = 10
+        top_margin = 42 if height >= 700 else 8
+        bottom_margin = 10
+        panel_width = max(340, min(430, int(width * 0.29)))
+        panel_height = max(300, min(900, height - top_margin - bottom_margin))
+        self.set_size_request(panel_width, panel_height)
+        self.move(x + width - panel_width - right_margin, y + top_margin)
+
+    def build_ui(self):
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.add(outer)
+
+        header = add_class(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10), "header")
+        identity = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        identity.set_hexpand(True)
+        identity.pack_start(make_label("SIGNALFLARE / I3", "title"), False, False, 0)
+        identity.pack_start(
+            make_label(f"{os.environ.get('USER', 'user')}  |  {read_os_name()}", "subtitle"),
+            False,
+            False,
+            0,
+        )
+        header.pack_start(identity, True, True, 0)
+        header.pack_end(make_button("Close", self.destroy), False, False, 0)
+        outer.pack_start(header, False, False, 0)
+
+        scroller = Gtk.ScrolledWindow()
+        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        outer.pack_start(scroller, True, True, 0)
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9)
+        content.set_border_width(12)
+        scroller.add(content)
+
+        content.pack_start(make_label("SYSTEM", "section-title"), False, False, 0)
+        stats = Gtk.Grid(column_spacing=7, row_spacing=7)
+        self.stat_labels = {}
+        for index, name in enumerate(("CPU", "RAM", "DISK", "NET", "BAT", "TEMP")):
+            card = add_class(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2), "stat-card")
+            card.set_hexpand(True)
+            card.pack_start(make_label(name, "stat-name", 0.5), False, False, 0)
+            value = make_label("--", "stat-value", 0.5)
+            card.pack_start(value, False, False, 0)
+            self.stat_labels[name] = value
+            stats.attach(card, index % 3, index // 3, 1, 1)
+        content.pack_start(stats, False, False, 0)
+
+        content.pack_start(make_label("MEDIA", "section-title"), False, False, 0)
+        media = add_class(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6), "media-card")
+        self.media_title = make_label("No active media", "stat-value")
+        self.media_album = make_label("Playerctl compatible players appear here", "muted")
+        media.pack_start(self.media_title, False, False, 0)
+        media.pack_start(self.media_album, False, False, 0)
+        self.media_progress = Gtk.ProgressBar()
+        media.pack_start(self.media_progress, False, False, 0)
+        media_controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
+        media_controls.pack_start(make_button("Previous", lambda: self.media("previous")), True, True, 0)
+        media_controls.pack_start(make_button("Play/Pause", lambda: self.media("play-pause"), "accent"), True, True, 0)
+        media_controls.pack_start(make_button("Next", lambda: self.media("next")), True, True, 0)
+        media.pack_start(media_controls, False, False, 0)
+        content.pack_start(media, False, False, 0)
+
+        content.pack_start(make_label("FILESYSTEM", "section-title"), False, False, 0)
+        files = add_class(Gtk.Grid(column_spacing=7, row_spacing=7), "section-card")
+        file_actions = [
+            ("Home", lambda: open_target(HOME)),
+            ("Downloads", lambda: self.open_dir(HOME / "Downloads")),
+            ("Projects", lambda: self.open_dir(HOME / "Projects")),
+            ("Root", lambda: open_target("/")),
+            ("USB", self.open_usb),
+            ("Trash", lambda: open_target("trash:///")),
+        ]
+        for index, (name, callback) in enumerate(file_actions):
+            files.attach(make_button(name, callback), index % 3, index // 3, 1, 1)
+        content.pack_start(files, False, False, 0)
+
+        content.pack_start(make_label("QUICK ACTIONS", "section-title"), False, False, 0)
+        quick = add_class(Gtk.Grid(column_spacing=7, row_spacing=7), "section-card")
+        quick_actions = [
+            ("Lock", self.lock, None),
+            ("Logout", lambda: self.power_action("logout"), None),
+            ("Suspend", lambda: self.power_action("suspend"), None),
+            ("Reboot", lambda: self.power_action("reboot"), "danger"),
+            ("Shutdown", lambda: self.power_action("shutdown"), "danger"),
+            ("Reload i3", self.reload_rice, None),
+        ]
+        for index, (name, callback, style) in enumerate(quick_actions):
+            quick.attach(make_button(name, callback, style), index % 3, index // 3, 1, 1)
+        content.pack_start(quick, False, False, 0)
+
+        content.pack_start(make_label("TROUBLESHOOTING", "section-title"), False, False, 0)
+        tools = add_class(Gtk.Grid(column_spacing=7, row_spacing=7), "section-card")
+        tool_actions = [
+            ("System Logs", self.logs),
+            ("Settings", self.settings),
+            ("Update System", self.update_system),
+            ("Diagnostics", self.diagnostics),
+            ("Network Reset", self.network_reset),
+            ("Kernel Info", self.kernel_info),
+        ]
+        for index, (name, callback) in enumerate(tool_actions):
+            tools.attach(make_button(name, callback), index % 2, index // 2, 1, 1)
+        content.pack_start(tools, False, False, 0)
+
+        content.pack_start(make_label("VOLUME AND BRIGHTNESS", "section-title"), False, False, 0)
+        controls = add_class(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8), "section-card")
+
+        volume_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        volume_row.pack_start(make_button("Mute", self.toggle_mute), False, False, 0)
+        self.volume_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
+        self.volume_scale.set_draw_value(False)
+        self.volume_scale.set_hexpand(True)
+        self.volume_scale.connect("value-changed", self.volume_changed)
+        volume_row.pack_start(self.volume_scale, True, True, 0)
+        self.volume_value = make_label("--", "muted", 1.0)
+        self.volume_value.set_size_request(48, -1)
+        volume_row.pack_end(self.volume_value, False, False, 0)
+        controls.pack_start(volume_row, False, False, 0)
+
+        brightness_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        brightness_row.pack_start(make_label("BRI", "muted"), False, False, 0)
+        self.brightness_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 100, 1)
+        self.brightness_scale.set_draw_value(False)
+        self.brightness_scale.set_hexpand(True)
+        self.brightness_scale.connect("value-changed", self.brightness_changed)
+        brightness_row.pack_start(self.brightness_scale, True, True, 0)
+        self.brightness_value = make_label("--", "muted", 1.0)
+        self.brightness_value.set_size_request(48, -1)
+        brightness_row.pack_end(self.brightness_value, False, False, 0)
+        controls.pack_start(brightness_row, False, False, 0)
+        content.pack_start(controls, False, False, 0)
+
+        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
+        footer.pack_start(make_button("Files", lambda: spawn([str(HOME / ".local/bin/signalflare-files-menu")])), True, True, 0)
+        footer.pack_start(make_button("Network", lambda: spawn([str(HOME / ".local/bin/signalflare-network-menu")])), True, True, 0)
+        footer.pack_start(make_button("Help", lambda: spawn([str(HOME / ".local/bin/signalflare-help")])), True, True, 0)
+        content.pack_start(footer, False, False, 4)
+
+    def on_key(self, _widget, event):
+        if event.keyval == Gdk.KEY_Escape:
+            self.destroy()
+            return True
+        return False
+
+    def open_dir(self, path):
+        pathlib.Path(path).mkdir(parents=True, exist_ok=True)
+        open_target(path)
+
+    def open_usb(self):
+        target = pathlib.Path("/media") / os.environ.get("USER", "")
+        open_target(target if target.exists() else "/media")
+
+    def confirm(self, title, text):
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            flags=Gtk.DialogFlags.MODAL,
+            message_type=Gtk.MessageType.WARNING,
+            buttons=Gtk.ButtonsType.CANCEL,
+            text=title,
+        )
+        dialog.format_secondary_text(text)
+        dialog.add_button("Confirm", Gtk.ResponseType.OK)
+        response = dialog.run()
+        dialog.destroy()
+        return response == Gtk.ResponseType.OK
+
+    def lock(self):
+        spawn([str(HOME / ".local/bin/signalflare-lock")])
+        self.destroy()
+
+    def power_action(self, action):
+        labels = {
+            "logout": ("End i3 session?", "Open applications will be asked to close."),
+            "suspend": ("Suspend now?", "The computer will enter sleep mode."),
+            "reboot": ("Reboot now?", "Unsaved work can be lost."),
+            "shutdown": ("Power off now?", "Unsaved work can be lost."),
+        }
+        title, body = labels[action]
+        if not self.confirm(title, body):
+            return
+        commands = {
+            "logout": ["i3-msg", "exit"],
+            "suspend": ["systemctl", "suspend"],
+            "reboot": ["systemctl", "reboot"],
+            "shutdown": ["systemctl", "poweroff"],
+        }
+        spawn(commands[action])
+        self.destroy()
+
+    def media(self, action):
+        if shutil.which("playerctl"):
+            spawn(["playerctl", action])
+            GLib.timeout_add(300, self.refresh_media)
+
+    def logs(self):
+        terminal("System Logs", "journalctl -b -p 3 --no-pager -n 250")
+
+    def settings(self):
+        for candidate in ("systemsettings", "systemsettings6", "systemsettings5", "lxappearance"):
+            if shutil.which(candidate):
+                spawn([candidate])
+                return
+        notify("Settings", "No supported settings utility was found")
+
+    def update_system(self):
+        command = (
+            "if command -v parrot-upgrade >/dev/null; then sudo parrot-upgrade; "
+            "else sudo apt-get update && sudo apt-get full-upgrade; fi"
+        )
+        terminal("Parrot Upgrade", command)
+
+    def diagnostics(self):
+        spawn([str(HOME / ".local/bin/signalflare-diagnostics")])
+
+    def network_reset(self):
+        if not self.confirm("Reconnect networking?", "NetworkManager networking will be disabled for two seconds."):
+            return
+        spawn("nmcli networking off; sleep 2; nmcli networking on; notify-send 'Network' 'Networking reconnected'", shell=True)
+
+    def kernel_info(self):
+        terminal("Kernel Info", "uname -a; echo; lsmod | head -n 80; echo; dmesg --level=err,warn 2>/dev/null | tail -n 100")
+
+    def reload_rice(self):
+        spawn([str(HOME / ".local/bin/signalflare-reload")])
+
+    def volume_changed(self, scale):
+        if self.updating_controls:
+            return
+        if self.volume_timer:
+            GLib.source_remove(self.volume_timer)
+        value = int(scale.get_value())
+        self.volume_value.set_text(f"{value}%")
+        self.volume_timer = GLib.timeout_add(180, self.apply_volume, value)
+
+    def apply_volume(self, value):
+        self.volume_timer = None
+        if shutil.which("pactl"):
+            spawn(["pactl", "set-sink-volume", "@DEFAULT_SINK@", f"{value}%"])
+        elif shutil.which("wpctl"):
+            spawn(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", f"{value / 100:.2f}"])
+        return False
+
+    def brightness_changed(self, scale):
+        if self.updating_controls:
+            return
+        if self.brightness_timer:
+            GLib.source_remove(self.brightness_timer)
+        value = int(scale.get_value())
+        self.brightness_value.set_text(f"{value}%")
+        self.brightness_timer = GLib.timeout_add(180, self.apply_brightness, value)
+
+    def apply_brightness(self, value):
+        self.brightness_timer = None
+        if shutil.which("brightnessctl"):
+            spawn(["brightnessctl", "set", f"{value}%"])
+        return False
+
+    def toggle_mute(self):
+        if shutil.which("pactl"):
+            spawn(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"])
+        elif shutil.which("wpctl"):
+            spawn(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"])
+
+    def get_volume(self):
+        if shutil.which("pactl"):
+            text = command_output(["pactl", "get-sink-volume", "@DEFAULT_SINK@"])
+            match = re.search(r"(\d+)%", text)
+            return int(match.group(1)) if match else None
+        if shutil.which("wpctl"):
+            text = command_output(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
+            match = re.search(r"Volume:\s*([0-9.]+)", text)
+            return int(float(match.group(1)) * 100) if match else None
+        return None
+
+    def get_brightness(self):
+        if not shutil.which("brightnessctl"):
+            return None
+        text = command_output(["brightnessctl", "-m"])
+        fields = text.split(",")
+        if len(fields) >= 4:
+            match = re.search(r"(\d+)%", fields[3])
+            if match:
+                return int(match.group(1))
+        return None
+
+    def refresh_media(self):
+        if not shutil.which("playerctl"):
+            self.media_title.set_text("No active media")
+            self.media_album.set_text("Install or start a Playerctl compatible player")
+            self.media_progress.set_fraction(0)
+            return False
+        title = command_output(["playerctl", "metadata", "--format", "{{title}}"])
+        artist = command_output(["playerctl", "metadata", "--format", "{{artist}}"])
+        album = command_output(["playerctl", "metadata", "--format", "{{album}}"])
+        status = command_output(["playerctl", "status"])
+        if not title:
+            self.media_title.set_text("No active media")
+            self.media_album.set_text("Playerctl compatible players appear here")
+            self.media_progress.set_fraction(0)
+            return False
+        self.media_title.set_text(f"{status or 'Media'}: {artist + ' - ' if artist else ''}{title}")
+        self.media_album.set_text(album or "Unknown album")
+        position = command_output(["playerctl", "position"])
+        length = command_output(["playerctl", "metadata", "mpris:length"])
+        try:
+            fraction = float(position) / (float(length) / 1_000_000.0)
+            self.media_progress.set_fraction(max(0.0, min(1.0, fraction)))
+        except Exception:
+            self.media_progress.set_fraction(0)
+        return False
+
+    def refresh_stats(self):
+        cpu = psutil.cpu_percent(interval=None)
+        memory = psutil.virtual_memory()
+        disk = psutil.disk_usage("/")
+        now_net = psutil.net_io_counters()
+        now_time = time.monotonic()
+        elapsed = max(0.1, now_time - self.last_net_time)
+        down = max(0.0, (now_net.bytes_recv - self.last_net.bytes_recv) / elapsed)
+        up = max(0.0, (now_net.bytes_sent - self.last_net.bytes_sent) / elapsed)
+        self.last_net = now_net
+        self.last_net_time = now_time
+
+        def rate(value):
+            if value >= 1024 ** 3:
+                return f"{value / 1024 ** 3:.1f}G"
+            if value >= 1024 ** 2:
+                return f"{value / 1024 ** 2:.1f}M"
+            if value >= 1024:
+                return f"{value / 1024:.0f}K"
+            return f"{value:.0f}B"
+
+        battery = psutil.sensors_battery()
+        battery_text = f"{battery.percent:.0f}%" if battery else "AC"
+        temperature = "n/a"
+        try:
+            readings = psutil.sensors_temperatures()
+            values = [entry.current for group in readings.values() for entry in group if entry.current]
+            if values:
+                temperature = f"{max(values):.0f}C"
+        except Exception:
+            pass
+
+        values = {
+            "CPU": f"{cpu:.0f}%",
+            "RAM": f"{memory.percent:.0f}%",
+            "DISK": f"{disk.percent:.0f}%",
+            "NET": f"{rate(down)}D {rate(up)}U",
+            "BAT": battery_text,
+            "TEMP": temperature,
+        }
+        for name, value in values.items():
+            self.stat_labels[name].set_text(value)
+
+    def refresh_controls(self):
+        self.updating_controls = True
+        try:
+            if not self.volume_scale.has_focus():
+                volume = self.get_volume()
+                if volume is not None:
+                    self.volume_scale.set_value(max(0, min(100, volume)))
+                    self.volume_value.set_text(f"{volume}%")
+            if not self.brightness_scale.has_focus():
+                brightness = self.get_brightness()
+                if brightness is not None:
+                    self.brightness_scale.set_sensitive(True)
+                    self.brightness_scale.set_value(max(1, min(100, brightness)))
+                    self.brightness_value.set_text(f"{brightness}%")
+                else:
+                    self.brightness_scale.set_sensitive(False)
+                    self.brightness_value.set_text("n/a")
+        finally:
+            self.updating_controls = False
+
+    def refresh(self):
+        try:
+            self.refresh_stats()
+            self.refresh_media()
+            self.refresh_controls()
+        except Exception:
+            pass
+        return True
+
+
+window = ControlCenter()
+window.show_all()
+Gtk.main()

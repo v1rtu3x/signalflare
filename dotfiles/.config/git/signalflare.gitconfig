@@ -1,0 +1,16 @@
+[color]
+    ui = auto
+[color "status"]
+    added = #7f9f7f
+    changed = #f3701e
+    untracked = #8ca0bf
+[color "diff"]
+    meta = #9aa4b2
+    frag = #f3701e
+    old = #d75f5f
+    new = #7f9f7f
+[delta]
+    navigate = true
+    line-numbers = true
+    side-by-side = false
+    syntax-theme = none

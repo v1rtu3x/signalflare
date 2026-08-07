@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Obsidian Notes
+Exec=__HOME__/.local/bin/signalflare-open-obsidian
+Icon=signalflare-notes
+Terminal=false
+Categories=Office;Utility;
+StartupNotify=true

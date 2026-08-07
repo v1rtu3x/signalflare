@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+root=${1:-$HOME/Documents}
+mkdir -p "$root"
+command -v fzf >/dev/null 2>&1 || { printf 'fzf is required.\n' >&2; exit 1; }
+
+query=${2:-}
+if [[ -z "$query" ]]; then
+    read -r -p "Search documents (empty lists files): " query
+fi
+
+collect_files() {
+    if [[ -z "$query" ]]; then
+        find "$root" -type f \( -iname '*.pdf' -o -iname '*.md' -o -iname '*.txt' -o -iname '*.docx' -o -iname '*.odt' -o -iname '*.epub' \) -print 2>/dev/null
+    elif command -v rga >/dev/null 2>&1; then
+        rga --files-with-matches --no-messages --hidden --glob '!**/.git/**' "$query" "$root" 2>/dev/null || true
+    else
+        # Slower but dependency-light fallback: native text search plus PDF text extraction.
+        if command -v rg >/dev/null 2>&1; then
+            rg -l -i --hidden --glob '!**/.git/**' --glob '*.{md,txt,log,csv,json,xml}' -- "$query" "$root" 2>/dev/null || true
+        fi
+        if command -v pdftotext >/dev/null 2>&1; then
+            while IFS= read -r -d '' pdf; do
+                pdftotext "$pdf" - 2>/dev/null | grep -Fqi -- "$query" && printf '%s\n' "$pdf"
+            done < <(find "$root" -type f -iname '*.pdf' -print0 2>/dev/null)
+        fi
+    fi
+}
+
+preview='f={}; case "$f" in *.pdf) pdftotext -f 1 -l 3 -layout "$f" - 2>/dev/null | head -n 100;; *.md|*.txt) (command -v batcat >/dev/null && batcat --color=always --style=plain "$f" || sed -n "1,100p" "$f");; *) file "$f"; esac'
+file=$(collect_files | sort -u | fzf --height=90% --layout=reverse --border=rounded --prompt='DOCS> ' --preview "$preview" --preview-window='right:55%:wrap')
+[[ -n "$file" ]] || exit 0
+
+action=$(printf '%s\n' 'Open' 'Create linked Markdown note' 'Extract searchable text' 'OCR to a new PDF' 'Reveal in file manager' | fzf --height=12 --layout=reverse --border=rounded --prompt='ACTION> ')
+case "$action" in
+    Open)
+        case "$file" in
+            *.pdf)
+                if command -v sioyek >/dev/null 2>&1 || { command -v flatpak >/dev/null 2>&1 && flatpak info --user com.github.ahrm.sioyek >/dev/null 2>&1; }; then
+                    "$HOME/.local/bin/signalflare-open-sioyek" "$file" >/dev/null 2>&1 &
+                elif command -v zathura >/dev/null 2>&1; then zathura "$file" >/dev/null 2>&1 &
+                else xdg-open "$file" >/dev/null 2>&1 & fi
+                ;;
+            *) xdg-open "$file" >/dev/null 2>&1 & ;;
+        esac
+        ;;
+    'Create linked Markdown note')
+        note="${file%.*}.notes.md"
+        [[ -e "$note" ]] || cat > "$note" <<EOF_NOTE
+# Notes: $(basename "$file")
+
+Source: [$file](file://$file)
+
+## Summary
+
+## Key points
+
+## Questions
+
+## Evidence and quotes
+
+EOF_NOTE
+        if command -v nvim >/dev/null 2>&1; then exec nvim "$note"; else exec "${EDITOR:-nano}" "$note"; fi
+        ;;
+    'Extract searchable text')
+        out="${file%.*}.txt"
+        case "${file,,}" in
+            *.pdf)
+                command -v pdftotext >/dev/null 2>&1 || { printf 'poppler-utils is required.\n' >&2; exit 1; }
+                pdftotext -layout "$file" "$out"
+                ;;
+            *.docx|*.odt|*.epub|*.html|*.htm)
+                command -v pandoc >/dev/null 2>&1 || { printf 'pandoc is required.\n' >&2; exit 1; }
+                pandoc "$file" -t plain -o "$out"
+                ;;
+            *.md|*.txt|*.log|*.csv|*.json|*.xml) cp -- "$file" "$out" ;;
+            *.png|*.jpg|*.jpeg|*.tif|*.tiff|*.webp)
+                command -v tesseract >/dev/null 2>&1 || { printf 'tesseract is required.\n' >&2; exit 1; }
+                tesseract "$file" stdout > "$out"
+                ;;
+            *) strings -a "$file" > "$out" ;;
+        esac
+        printf 'Wrote %s\n' "$out"
+        ;;
+    'OCR to a new PDF')
+        [[ "$file" == *.pdf ]] || { printf 'OCR action requires a PDF.\n' >&2; exit 1; }
+        command -v ocrmypdf >/dev/null 2>&1 || { printf 'ocrmypdf is not installed.\n' >&2; exit 1; }
+        out="${file%.pdf}.ocr.pdf"
+        ocrmypdf --skip-text --deskew --clean "$file" "$out"
+        printf 'Wrote %s\n' "$out"
+        ;;
+    'Reveal in file manager')
+        if command -v thunar >/dev/null 2>&1; then thunar "$(dirname "$file")" >/dev/null 2>&1 &
+        else xdg-open "$(dirname "$file")" >/dev/null 2>&1 & fi
+        ;;
+esac

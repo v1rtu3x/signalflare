@@ -1,0 +1,18 @@
+# Installer checks availability before installing these.
+zellij
+yazi
+nnn
+ranger
+starship
+atuin
+eza
+git-delta
+lazygit
+gitui
+helix
+bottom
+tealdeer
+papis
+firefox-esr
+chromium
+gh

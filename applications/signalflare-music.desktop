@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal Music
+Exec=alacritty --title Music -e __HOME__/.local/bin/signalflare-music
+Icon=signalflare-music
+Terminal=false
+Categories=AudioVideo;Audio;
+StartupNotify=true

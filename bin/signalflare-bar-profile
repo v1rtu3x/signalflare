@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+override="${XDG_CONFIG_HOME:-$HOME/.config}/signalflare/bar-profile"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/signalflare/polybar-profile.log"
+reload_bar(){ if [[ -x "$HOME/.config/polybar/launch.sh" ]]; then "$HOME/.config/polybar/launch.sh" >/dev/null 2>&1 & disown || true; fi; }
+set_profile(){ local value="$1"; mkdir -p "$(dirname -- "$override")"; case "$value" in auto) rm -f -- "$override" ;; wide|compact|narrow) printf '%s\n' "$value" > "$override" ;; *) printf 'Usage: signalflare-bar-profile [show|auto|wide|compact|narrow|menu]\n' >&2; exit 2 ;; esac; reload_bar; }
+case "${1:-show}" in
+  show) if [[ -r "$state" ]]; then printf 'Monitor\tWidth\tProfile\n'; cat "$state"; else printf 'No Polybar profile log yet. Start/reload Polybar first.\n'; fi; if [[ -r "$override" ]]; then printf 'Override: %s\n' "$(cat "$override")"; else printf 'Override: auto\n'; fi ;;
+  menu) command -v rofi >/dev/null 2>&1 || { set_profile auto; exit; }; choice="$(printf 'Auto\nWide\nCompact\nNarrow\n' | rofi -dmenu -i -p 'Bar profile')" || exit 0; set_profile "${choice,,}" ;;
+  auto|wide|compact|narrow) set_profile "$1" ;;
+  *) printf 'Usage: signalflare-bar-profile [show|auto|wide|compact|narrow|menu]\n' >&2; exit 2 ;;
+esac

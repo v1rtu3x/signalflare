@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+if command -v gimp >/dev/null 2>&1; then exec gimp "$@"; fi
+if command -v flatpak >/dev/null 2>&1 && flatpak info org.gimp.GIMP >/dev/null 2>&1; then exec flatpak run org.gimp.GIMP "$@"; fi
+printf 'GIMP is not installed. Run ./setup.sh --install-all.\n' >&2
+exit 127

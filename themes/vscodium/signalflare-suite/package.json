@@ -1,0 +1,38 @@
+{
+  "name": "signalflare-suite",
+  "displayName": "Signalflare Suite",
+  "description": "Signalflare color theme and file icons for VSCodium.",
+  "version": "1.0.0",
+  "publisher": "v1rtu3x",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "signalflare",
+    "dark",
+    "minimal",
+    "theme",
+    "icons",
+    "parrot"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Signalflare",
+        "uiTheme": "vs-dark",
+        "path": "./themes/signalflare-color-theme.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "signalflare-icons",
+        "label": "Signalflare Icons",
+        "path": "./fileicons/signalflare-icon-theme.json"
+      }
+    ]
+  }
+}

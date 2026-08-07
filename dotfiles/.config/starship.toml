@@ -1,0 +1,66 @@
+add_newline = true
+palette = "parrot"
+format = """\
+[](orange)\
+[$username](bg:orange fg:charcoal bold)\
+[](fg:orange bg:slate)\
+[$directory](bg:slate fg:cream bold)\
+[](fg:slate bg:panel)\
+$git_branch$git_status\
+[](fg:panel bg:charcoal)\
+$python$nodejs$rust$golang$docker_context\
+$cmd_duration\
+$line_break\
+$character"""
+
+[palettes.parrot]
+charcoal = "#111418"
+panel = "#252d38"
+cream = "#e8d8c9"
+slate = "#4b607f"
+orange = "#f3701e"
+muted = "#9aa4b2"
+red = "#d75f5f"
+green = "#7f9f7f"
+
+[username]
+show_always = true
+format = "[$user]($style)"
+style_user = "bg:orange fg:charcoal bold"
+style_root = "bg:red fg:cream bold"
+
+[directory]
+format = "[ $path ]($style)"
+style = "bg:slate fg:cream bold"
+truncation_length = 4
+truncate_to_repo = false
+read_only = " RO"
+
+[git_branch]
+format = "[ $symbol$branch ]($style)"
+symbol = "git:"
+style = "bg:panel fg:orange bold"
+
+[git_status]
+format = "[$all_status$ahead_behind ]($style)"
+style = "bg:panel fg:cream"
+
+[cmd_duration]
+min_time = 800
+format = " [took $duration](fg:muted)"
+
+[character]
+success_symbol = "[❯](bold orange)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold slate)"
+
+[python]
+format = " [py $version](fg:cream)"
+[nodejs]
+format = " [node $version](fg:cream)"
+[rust]
+format = " [rs $version](fg:orange)"
+[golang]
+format = " [go $version](fg:slate)"
+[docker_context]
+format = " [docker $context](fg:slate)"

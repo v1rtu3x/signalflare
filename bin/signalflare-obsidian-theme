@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+(($# == 1)) || { printf 'Usage: %s /path/to/ObsidianVault\n' "$(basename "$0")" >&2; exit 2; }
+vault=$(realpath -m "$1")
+[[ -d "$vault/.obsidian" ]] || { printf 'Not an Obsidian vault: %s\n' "$vault" >&2; exit 1; }
+src="$HOME/.local/share/signalflare/obsidian/Signalflare.css"
+[[ -f "$src" ]] || { printf 'Signalflare snippet source is missing. Re-run ./setup.sh --themes-only.\n' >&2; exit 1; }
+dest="$vault/.obsidian/snippets"
+mkdir -p "$dest"
+cp "$src" "$dest/Signalflare.css"
+printf 'Installed %s\nEnable it in Obsidian: Settings -> Appearance -> CSS snippets -> Signalflare.\n' "$dest/Signalflare.css"

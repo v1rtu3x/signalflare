@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Document Research
+Exec=alacritty --title Documents -e __HOME__/.local/bin/signalflare-docs
+Icon=signalflare-docs
+Terminal=false
+Categories=Office;Utility;
+StartupNotify=true
