@@ -11,8 +11,6 @@ Charcoal surfaces · cream text · slate structure · orange focus.
 </div>
 <img src="assets/theme.png" alt="Signalflare desktop" width="100%">
 
-</div>
-
 ## Palette
 
 | Role | Color |
